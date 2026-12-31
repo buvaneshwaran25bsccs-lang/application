@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../models/dinosaur.dart';
 import '../state/game_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/dino_animations.dart';
 import '../widgets/dino_painter.dart';
 
 class DigSiteScreen extends StatefulWidget {
@@ -156,10 +157,12 @@ class _DigSiteScreenState extends State<DigSiteScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              DinoIllustration(
-                species: dino.species,
-                color: dino.accentColor,
-                size: 130,
+              FossilDiscoverySparkle(
+                child: DinoIllustration(
+                  species: dino.species,
+                  color: dino.accentColor,
+                  size: 130,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
