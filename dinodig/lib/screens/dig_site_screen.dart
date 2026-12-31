@@ -29,6 +29,7 @@ class _DigSiteScreenState extends State<DigSiteScreen> {
   bool _completed = false;
   int _starsEarnedThisDig = 0;
   int? _lastDraggedIndex;
+  final List<Offset?> _brushPoints = [];
 
   @override
   void initState() {
@@ -50,10 +51,16 @@ class _DigSiteScreenState extends State<DigSiteScreen> {
     _completed = false;
     _starsEarnedThisDig = 0;
     _lastDraggedIndex = null;
+    _brushPoints.clear();
   }
 
   void _onBoardPan(Offset localPosition, double boardSize) {
     if (_completed || boardSize <= 0) return;
+    if (_selectedTool == DigTool.brush) {
+      setState(() {
+        _brushPoints.add(localPosition);
+      });
+    }
     final col = (localPosition.dx / (boardSize / 4)).floor().clamp(0, 3);
     final row = (localPosition.dy / (boardSize / 4)).floor().clamp(0, 3);
     final index = row * 4 + col;
@@ -369,25 +376,44 @@ class _DigSiteScreenState extends State<DigSiteScreen> {
                                       details.localPosition, boardSize),
                                   onPanUpdate: (details) => _onBoardPan(
                                       details.localPosition, boardSize),
-                                  onPanEnd: (_) => _lastDraggedIndex = null,
-                                  child: GridView.builder(
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    gridDelegate:
-                                        const SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: 4,
-                                    ),
-                                    itemCount: _gridSize,
-                                    itemBuilder: (context, index) {
-                                      final layer = _layers[index];
-                                      if (layer == 0) {
-                                        return const SizedBox.shrink();
-                                      }
-                                      return _LayerTile(
-                                        layer: layer,
-                                        onTap: () => _onTileTap(index),
-                                      );
-                                    },
+                                  onPanEnd: (_) {
+                                    _lastDraggedIndex = null;
+                                    if (_selectedTool == DigTool.brush) {
+                                      setState(() => _brushPoints.add(null));
+                                    }
+                                  },
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      GridView.builder(
+                                        physics:
+                                            const NeverScrollableScrollPhysics(),
+                                        gridDelegate:
+                                            const SliverGridDelegateWithFixedCrossAxisCount(
+                                          crossAxisCount: 4,
+                                        ),
+                                        itemCount: _gridSize,
+                                        itemBuilder: (context, index) {
+                                          final layer = _layers[index];
+                                          if (layer == 0) {
+                                            return const SizedBox.shrink();
+                                          }
+                                          return _LayerTile(
+                                            layer: layer,
+                                            onTap: () => _onTileTap(index),
+                                          );
+                                        },
+                                      ),
+                                      if (!_completed &&
+                                          _brushPoints.isNotEmpty)
+                                        IgnorePointer(
+                                          child: CustomPaint(
+                                            painter: _SandBrushPainter(
+                                              points: List.of(_brushPoints),
+                                            ),
+                                          ),
+                                        ),
+                                    ],
                                   ),
                                 );
                               },
@@ -476,6 +502,40 @@ class _DigSiteScreenState extends State<DigSiteScreen> {
       ),
     );
   }
+}
+
+class _SandBrushPainter extends CustomPainter {
+  final List<Offset?> points;
+
+  const _SandBrushPainter({required this.points});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final strokePaint = Paint()
+      ..color = AppColors.sandLight.withValues(alpha: 0.35)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 26
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final path = Path();
+    bool started = false;
+    for (final pt in points) {
+      if (pt == null) {
+        started = false;
+      } else if (!started) {
+        path.moveTo(pt.dx, pt.dy);
+        started = true;
+      } else {
+        path.lineTo(pt.dx, pt.dy);
+      }
+    }
+    canvas.drawPath(path, strokePaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SandBrushPainter oldDelegate) =>
+      oldDelegate.points.length != points.length;
 }
 
 class _LayerTile extends StatelessWidget {
