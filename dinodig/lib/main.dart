@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'screens/badges_screen.dart';
+import 'screens/dino_selection_screen.dart';
+import 'screens/fossil_collection_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
-import 'screens/museum_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/quiz_screen.dart';
 import 'screens/welcome_screen.dart';
@@ -67,9 +67,14 @@ class _DinoDigAppState extends State<DinoDigApp> {
           setState(() => _currentIndex = index);
         },
       ),
-      MuseumScreen(gameState: _gameState),
+      DinoSelectionScreen(gameState: _gameState),
       QuizScreen(gameState: _gameState),
-      BadgesScreen(gameState: _gameState),
+      FossilCollectionScreen(gameState: _gameState),
+      ProfileScreen(
+        authState: _authState,
+        gameState: _gameState,
+        onLogout: () => setState(() => _authState.logout()),
+      ),
     ];
 
     return MaterialApp(
@@ -86,45 +91,55 @@ class _DinoDigAppState extends State<DinoDigApp> {
                   onAuthenticated: () => setState(() {}),
                 )
               : Scaffold(
-        body: IndexedStack(
-          index: _currentIndex,
-          children: screens,
-        ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _currentIndex,
-          backgroundColor: AppColors.surface,
-          indicatorColor: AppColors.dinoGreen.withValues(alpha: 0.16),
-          onDestinationSelected: (index) {
-            setState(() => _currentIndex = index);
-          },
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.explore_outlined),
-              selectedIcon:
-                  Icon(Icons.explore_rounded, color: AppColors.dinoGreen),
-              label: 'Dig',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.museum_outlined),
-              selectedIcon:
-                  Icon(Icons.museum_rounded, color: AppColors.dinoGreen),
-              label: 'Museum',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.quiz_outlined),
-              selectedIcon:
-                  Icon(Icons.quiz_rounded, color: AppColors.dinoGreen),
-              label: 'Quiz',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.emoji_events_outlined),
-              selectedIcon:
-                  Icon(Icons.emoji_events_rounded, color: AppColors.dinoGreen),
-              label: 'Badges',
-            ),
-          ],
-        ),
-      ),
+                  body: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 240),
+                    child: KeyedSubtree(
+                      key: ValueKey(_currentIndex),
+                      child: screens[_currentIndex],
+                    ),
+                  ),
+                  bottomNavigationBar: NavigationBar(
+                    selectedIndex: _currentIndex,
+                    backgroundColor: AppColors.surface,
+                    indicatorColor: AppColors.dinoGreen.withValues(alpha: 0.16),
+                    onDestinationSelected: (index) {
+                      _soundState.playButtonClick();
+                      setState(() => _currentIndex = index);
+                    },
+                    destinations: const [
+                      NavigationDestination(
+                        icon: Icon(Icons.home_outlined),
+                        selectedIcon:
+                            Icon(Icons.home_rounded, color: AppColors.dinoGreen),
+                        label: 'Home',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.hardware_outlined),
+                        selectedIcon: Icon(Icons.hardware_rounded,
+                            color: AppColors.dinoGreen),
+                        label: 'Dig',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.quiz_outlined),
+                        selectedIcon:
+                            Icon(Icons.quiz_rounded, color: AppColors.dinoGreen),
+                        label: 'Quiz',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.collections_bookmark_outlined),
+                        selectedIcon: Icon(Icons.collections_bookmark_rounded,
+                            color: AppColors.dinoGreen),
+                        label: 'Collection',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.person_outline_rounded),
+                        selectedIcon: Icon(Icons.person_rounded,
+                            color: AppColors.dinoGreen),
+                        label: 'Profile',
+                      ),
+                    ],
+                  ),
+                ),
     );
   }
 }
