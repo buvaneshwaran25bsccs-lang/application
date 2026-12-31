@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'screens/badges_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/login_screen.dart';
 import 'screens/museum_screen.dart';
 import 'screens/quiz_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'state/auth_state.dart';
 import 'state/game_state.dart';
 import 'theme/app_theme.dart';
 
@@ -20,12 +22,14 @@ class DinoDigApp extends StatefulWidget {
 
 class _DinoDigAppState extends State<DinoDigApp> {
   final GameState _gameState = GameState();
+  final AuthState _authState = AuthState();
   bool _showWelcome = true;
   int _currentIndex = 0;
 
   @override
   void dispose() {
     _gameState.dispose();
+    _authState.dispose();
     super.dispose();
   }
 
@@ -46,7 +50,12 @@ class _DinoDigAppState extends State<DinoDigApp> {
           ? WelcomeScreen(
               onStart: () => setState(() => _showWelcome = false),
             )
-          : Scaffold(
+          : !_authState.isAuthenticated
+              ? LoginScreen(
+                  authState: _authState,
+                  onAuthenticated: () => setState(() {}),
+                )
+              : Scaffold(
         body: IndexedStack(
           index: _currentIndex,
           children: screens,
