@@ -24,9 +24,11 @@ class _DigSiteScreenState extends State<DigSiteScreen> {
   static const int _gridSize = 16; // 4 x 4 grid
   late List<int> _layers; // 3 = rock, 2 = dirt, 1 = sand, 0 = cleared
   DigTool _selectedTool = DigTool.pickaxe;
-  String _feedback = 'Pick a tool and tap the blocks to uncover the fossil!';
+  String _feedback =
+      'Swipe your finger or tap to brush away sand and uncover the fossil!';
   bool _completed = false;
   int _starsEarnedThisDig = 0;
+  int? _lastDraggedIndex;
 
   @override
   void initState() {
@@ -43,10 +45,22 @@ class _DigSiteScreenState extends State<DigSiteScreen> {
       if (i % 5 == 0) return 1; // Some sandy spots for instant fun
       return 1 + rng.nextInt(maxLayer);
     });
-    _selectedTool = maxLayer == 3 ? DigTool.pickaxe : DigTool.hammer;
-    _feedback = 'Match the tool to the layer to dig faster!';
+    _selectedTool = DigTool.brush;
+    _feedback = 'Swipe your finger to brush away sand, or switch tools!';
     _completed = false;
     _starsEarnedThisDig = 0;
+    _lastDraggedIndex = null;
+  }
+
+  void _onBoardPan(Offset localPosition, double boardSize) {
+    if (_completed || boardSize <= 0) return;
+    final col = (localPosition.dx / (boardSize / 4)).floor().clamp(0, 3);
+    final row = (localPosition.dy / (boardSize / 4)).floor().clamp(0, 3);
+    final index = row * 4 + col;
+    if (index != _lastDraggedIndex) {
+      _lastDraggedIndex = index;
+      _onTileTap(index);
+    }
   }
 
   int get _remainingLayers => _layers.fold(0, (sum, v) => sum + v);
@@ -346,22 +360,35 @@ class _DigSiteScreenState extends State<DigSiteScreen> {
                                 ),
                               ),
                             ),
-                            // Layered excavation grid
-                            GridView.builder(
-                              physics: const NeverScrollableScrollPhysics(),
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 4,
-                              ),
-                              itemCount: _gridSize,
-                              itemBuilder: (context, index) {
-                                final layer = _layers[index];
-                                if (layer == 0) {
-                                  return const SizedBox.shrink();
-                                }
-                                return _LayerTile(
-                                  layer: layer,
-                                  onTap: () => _onTileTap(index),
+                            // Layered excavation grid (supports finger swipe & tap)
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final boardSize = constraints.maxWidth;
+                                return GestureDetector(
+                                  onPanStart: (details) => _onBoardPan(
+                                      details.localPosition, boardSize),
+                                  onPanUpdate: (details) => _onBoardPan(
+                                      details.localPosition, boardSize),
+                                  onPanEnd: (_) => _lastDraggedIndex = null,
+                                  child: GridView.builder(
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
+                                    gridDelegate:
+                                        const SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 4,
+                                    ),
+                                    itemCount: _gridSize,
+                                    itemBuilder: (context, index) {
+                                      final layer = _layers[index];
+                                      if (layer == 0) {
+                                        return const SizedBox.shrink();
+                                      }
+                                      return _LayerTile(
+                                        layer: layer,
+                                        onTap: () => _onTileTap(index),
+                                      );
+                                    },
+                                  ),
                                 );
                               },
                             ),
