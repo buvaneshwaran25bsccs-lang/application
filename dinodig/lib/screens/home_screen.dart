@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import '../widgets/dino_painter.dart';
 import 'dig_site_screen.dart';
 import 'dino_selection_screen.dart';
+import 'fossil_collection_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final GameState gameState;
@@ -214,10 +215,18 @@ class HomeScreen extends StatelessWidget {
                       _WideActionTile(
                         title: 'My Collection',
                         subtitle:
-                            '${gameState.discoveredCount}/${gameState.totalDinosaurs} fossils unlocked • View badges & stats',
+                            '${gameState.discoveredCount}/${gameState.totalDinosaurs} fossils unlocked • View discovered bones',
                         icon: Icons.collections_bookmark_rounded,
                         color: AppColors.berryPurple,
-                        onTap: () => onNavigateTab?.call(3),
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => FossilCollectionScreen(
+                                gameState: gameState,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                       const SizedBox(height: 22),
                       Row(
