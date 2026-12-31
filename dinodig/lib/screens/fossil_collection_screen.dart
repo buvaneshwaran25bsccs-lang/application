@@ -4,6 +4,7 @@ import '../models/dinosaur.dart';
 import '../state/game_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dino_painter.dart';
+import 'skeleton_assembly_screen.dart';
 
 class FossilCollectionScreen extends StatefulWidget {
   final GameState gameState;
@@ -287,9 +288,31 @@ class _FossilCollectionScreenState extends State<FossilCollectionScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Close'),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(ctx).pop(),
+                      child: const Text('Close'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.of(ctx).pop();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                SkeletonAssemblyScreen(dinosaur: dino),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.extension_rounded, size: 18),
+                      label: const Text('Assemble'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
