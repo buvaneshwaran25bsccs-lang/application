@@ -36,7 +36,10 @@ class _DinoDigAppState extends State<DinoDigApp> {
   @override
   Widget build(BuildContext context) {
     final screens = [
-      HomeScreen(gameState: _gameState),
+      HomeScreen(
+        gameState: _gameState,
+        onNavigateTab: (index) => setState(() => _currentIndex = index),
+      ),
       MuseumScreen(gameState: _gameState),
       QuizScreen(gameState: _gameState),
       BadgesScreen(gameState: _gameState),

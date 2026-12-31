@@ -8,8 +8,77 @@ import 'dig_site_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final GameState gameState;
+  final void Function(int tabIndex)? onNavigateTab;
 
-  const HomeScreen({super.key, required this.gameState});
+  const HomeScreen({
+    super.key,
+    required this.gameState,
+    this.onNavigateTab,
+  });
+
+  void _showRandomFact(BuildContext context) {
+    final dinos = DinosaurData.dinosaurs;
+    final dino = dinos[DateTime.now().second % dinos.length];
+    final fact = dino.funFacts[DateTime.now().millisecond % dino.funFacts.length];
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 44,
+              height: 5,
+              decoration: BoxDecoration(
+                color: AppColors.ink.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+            const SizedBox(height: 14),
+            DinoIllustration(
+              species: dino.species,
+              color: dino.accentColor,
+              size: 96,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${dino.name} Fact!',
+              style: Theme.of(ctx).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Text(
+                fact,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.ink,
+                  height: 1.4,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Cool!'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +89,17 @@ class HomeScreen extends StatelessWidget {
           (d) => !gameState.isDiscovered(d.id),
           orElse: () => DinosaurData.dinosaurs.first,
         );
+
+        void openDigSite() {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => DigSiteScreen(
+                dinosaur: nextDino,
+                gameState: gameState,
+              ),
+            ),
+          );
+        }
 
         return SafeArea(
           child: CustomScrollView(
@@ -75,16 +155,60 @@ class HomeScreen extends StatelessWidget {
                         dino: nextDino,
                         discovered: gameState.discoveredCount,
                         total: gameState.totalDinosaurs,
-                        onStartDig: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => DigSiteScreen(
-                                dinosaur: nextDino,
-                                gameState: gameState,
-                              ),
-                            ),
-                          );
-                        },
+                        onStartDig: openDigSite,
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        'Explore DinoDig',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 12),
+                      GridView.count(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: 1.48,
+                        children: [
+                          _QuickActionTile(
+                            title: 'Explore Dinosaurs',
+                            subtitle: 'Field guide & species',
+                            icon: Icons.travel_explore_rounded,
+                            color: AppColors.skyTeal,
+                            onTap: () => onNavigateTab?.call(1),
+                          ),
+                          _QuickActionTile(
+                            title: 'Start Digging',
+                            subtitle: 'Excavate a fossil',
+                            icon: Icons.hardware_rounded,
+                            color: AppColors.terracotta,
+                            onTap: openDigSite,
+                          ),
+                          _QuickActionTile(
+                            title: 'Dinosaur Facts',
+                            subtitle: 'Fun dino trivia',
+                            icon: Icons.lightbulb_rounded,
+                            color: AppColors.sandyAmber,
+                            onTap: () => _showRandomFact(context),
+                          ),
+                          _QuickActionTile(
+                            title: 'Quiz',
+                            subtitle: 'Win explorer stars',
+                            icon: Icons.quiz_rounded,
+                            color: AppColors.dinoGreen,
+                            onTap: () => onNavigateTab?.call(2),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      _WideActionTile(
+                        title: 'My Collection',
+                        subtitle:
+                            '${gameState.discoveredCount}/${gameState.totalDinosaurs} fossils unlocked • View badges & stats',
+                        icon: Icons.collections_bookmark_rounded,
+                        color: AppColors.berryPurple,
+                        onTap: () => onNavigateTab?.call(3),
                       ),
                       const SizedBox(height: 22),
                       Row(
@@ -355,6 +479,143 @@ class _DigSiteCard extends StatelessWidget {
                   color: isDiscovered ? AppColors.dinoGreen : AppColors.mutedInk,
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickActionTile extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _QuickActionTile({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(22),
+      elevation: 2,
+      shadowColor: AppColors.ink.withValues(alpha: 0.08),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: color, size: 22),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13.5,
+                  color: AppColors.ink,
+                ),
+              ),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.mutedInk,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WideActionTile extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _WideActionTile({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: Colors.white, size: 24),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.mutedInk,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.arrow_forward_ios_rounded, color: color, size: 18),
             ],
           ),
         ),
