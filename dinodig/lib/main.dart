@@ -6,24 +6,31 @@ import 'screens/museum_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/quiz_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'services/firebase_service.dart';
 import 'state/auth_state.dart';
 import 'state/game_state.dart';
 import 'state/sound_state.dart';
 import 'theme/app_theme.dart';
 
-void main() {
-  runApp(const DinoDigApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final firebaseService = FirebaseService();
+  await firebaseService.init();
+  runApp(DinoDigApp(firebaseService: firebaseService));
 }
 
 class DinoDigApp extends StatefulWidget {
-  const DinoDigApp({super.key});
+  final FirebaseService? firebaseService;
+
+  const DinoDigApp({super.key, this.firebaseService});
 
   @override
   State<DinoDigApp> createState() => _DinoDigAppState();
 }
 
 class _DinoDigAppState extends State<DinoDigApp> {
-  final GameState _gameState = GameState();
+  late final GameState _gameState =
+      GameState(firebaseService: widget.firebaseService);
   final AuthState _authState = AuthState();
   final SoundState _soundState = SoundState();
   bool _showWelcome = true;

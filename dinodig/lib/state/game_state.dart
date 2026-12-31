@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import '../data/dinosaur_data.dart';
 import '../models/dinosaur.dart';
+import '../services/firebase_service.dart';
 
 class GameState extends ChangeNotifier {
+  final FirebaseService? firebaseService;
+
+  GameState({this.firebaseService});
   final Set<String> _discoveredIds = {};
   int _stars = 0;
   int _tilesExcavated = 0;
@@ -34,12 +38,14 @@ class GameState extends ChangeNotifier {
     _tilesExcavated++;
     _stars += starBonus;
     notifyListeners();
+    _syncToFirebase();
   }
 
   bool completeExcavation(String dinoId) {
     final isNew = _discoveredIds.add(dinoId);
     _stars += isNew ? 50 : 15;
     notifyListeners();
+    _syncToFirebase();
     return isNew;
   }
 
@@ -50,6 +56,23 @@ class GameState extends ChangeNotifier {
     }
     _stars += score * 10;
     notifyListeners();
+    _syncToFirebase();
+  }
+
+  void _syncToFirebase() {
+    final service = firebaseService;
+    final uid = service?.currentUid;
+    if (service == null || uid == null) return;
+    service.saveProgress(
+      uid: uid,
+      stars: _stars,
+      tilesExcavated: _tilesExcavated,
+      bestQuizScore: _bestQuizScore,
+      quizzesCompleted: _quizzesCompleted,
+      discoveredIds: _discoveredIds.toList(),
+      unlockedBadges:
+          badges.where((b) => b.unlocked).map((b) => b.id).toList(),
+    );
   }
 
   List<ExplorerBadge> get badges => [
