@@ -7,6 +7,7 @@ import 'screens/quiz_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'state/auth_state.dart';
 import 'state/game_state.dart';
+import 'state/sound_state.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -23,6 +24,7 @@ class DinoDigApp extends StatefulWidget {
 class _DinoDigAppState extends State<DinoDigApp> {
   final GameState _gameState = GameState();
   final AuthState _authState = AuthState();
+  final SoundState _soundState = SoundState();
   bool _showWelcome = true;
   int _currentIndex = 0;
 
@@ -30,6 +32,7 @@ class _DinoDigAppState extends State<DinoDigApp> {
   void dispose() {
     _gameState.dispose();
     _authState.dispose();
+    _soundState.dispose();
     super.dispose();
   }
 
@@ -38,7 +41,11 @@ class _DinoDigAppState extends State<DinoDigApp> {
     final screens = [
       HomeScreen(
         gameState: _gameState,
-        onNavigateTab: (index) => setState(() => _currentIndex = index),
+        soundState: _soundState,
+        onNavigateTab: (index) {
+          _soundState.playButtonClick();
+          setState(() => _currentIndex = index);
+        },
       ),
       MuseumScreen(gameState: _gameState),
       QuizScreen(gameState: _gameState),

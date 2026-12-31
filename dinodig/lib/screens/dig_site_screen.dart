@@ -93,6 +93,7 @@ class _DigSiteScreenState extends State<DigSiteScreen> {
         (layer == 1 && _selectedTool == DigTool.brush);
 
     HapticFeedback.lightImpact();
+    SystemSound.play(SystemSoundType.click);
 
     setState(() {
       if (rightTool) {
@@ -113,6 +114,8 @@ class _DigSiteScreenState extends State<DigSiteScreen> {
 
       if (_remainingLayers == 0 && !_completed) {
         _completed = true;
+        HapticFeedback.heavyImpact();
+        SystemSound.play(SystemSoundType.alert);
         final isNew = widget.gameState.completeExcavation(widget.dinosaur.id);
         _starsEarnedThisDig += isNew ? 50 : 15;
         Future.delayed(const Duration(milliseconds: 300), () {

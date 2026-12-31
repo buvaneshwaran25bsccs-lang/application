@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/dinosaur_data.dart';
 import '../models/dinosaur.dart';
 import '../state/game_state.dart';
+import '../state/sound_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dino_painter.dart';
 import 'dig_site_screen.dart';
@@ -10,13 +11,92 @@ import 'fossil_collection_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final GameState gameState;
+  final SoundState? soundState;
   final void Function(int tabIndex)? onNavigateTab;
 
   const HomeScreen({
     super.key,
     required this.gameState,
+    this.soundState,
     this.onNavigateTab,
   });
+
+  void _showSoundControls(BuildContext context) {
+    final sound = soundState;
+    if (sound == null) return;
+    sound.playButtonClick();
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (ctx) => ListenableBuilder(
+        listenable: sound,
+        builder: (_, __) => Padding(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 44,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: AppColors.ink.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Sound & Music Controls',
+                style: Theme.of(ctx).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 14),
+              SwitchListTile(
+                title: const Text(
+                  'Background Music',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: const Text('Playful prehistoric adventure music'),
+                secondary: const Icon(Icons.music_note_rounded,
+                    color: AppColors.dinoGreen),
+                value: sound.musicEnabled,
+                onChanged: sound.toggleMusic,
+              ),
+              SwitchListTile(
+                title: const Text(
+                  'Sound Effects',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: const Text('Brushing, discovery & button sounds'),
+                secondary: const Icon(Icons.volume_up_rounded,
+                    color: AppColors.sandyAmber),
+                value: sound.sfxEnabled,
+                onChanged: sound.toggleSfx,
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  const Icon(Icons.volume_down_rounded,
+                      color: AppColors.mutedInk),
+                  Expanded(
+                    child: Slider(
+                      value: sound.volume,
+                      activeColor: AppColors.dinoGreen,
+                      onChanged: sound.setVolume,
+                    ),
+                  ),
+                  const Icon(Icons.volume_up_rounded,
+                      color: AppColors.mutedInk),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   void _showRandomFact(BuildContext context) {
     final dinos = DinosaurData.dinosaurs;
@@ -145,10 +225,30 @@ class HomeScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          _StatPill(
-                            icon: Icons.star_rounded,
-                            value: '${gameState.stars}',
-                            color: AppColors.sandyAmber,
+                          Row(
+                            children: [
+                              if (soundState != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: IconButton.filledTonal(
+                                    onPressed: () =>
+                                        _showSoundControls(context),
+                                    icon: Icon(
+                                      soundState!.musicEnabled ||
+                                              soundState!.sfxEnabled
+                                          ? Icons.volume_up_rounded
+                                          : Icons.volume_off_rounded,
+                                      color: AppColors.dinoGreen,
+                                    ),
+                                    tooltip: 'Sound Controls',
+                                  ),
+                                ),
+                              _StatPill(
+                                icon: Icons.star_rounded,
+                                value: '${gameState.stars}',
+                                color: AppColors.sandyAmber,
+                              ),
+                            ],
                           ),
                         ],
                       ),
