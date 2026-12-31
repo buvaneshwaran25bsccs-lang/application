@@ -3,6 +3,7 @@ import '../data/dinosaur_data.dart';
 import '../models/dinosaur.dart';
 import '../state/game_state.dart';
 import '../theme/app_theme.dart';
+import '../widgets/dino_3d_viewer.dart';
 import '../widgets/dino_painter.dart';
 
 class MuseumScreen extends StatelessWidget {
@@ -127,6 +128,43 @@ class MuseumScreen extends StatelessWidget {
                   color: dino.accentColor,
                   size: 130,
                 ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Center(
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  showDialog<void>(
+                    context: ctx,
+                    builder: (dCtx) => Dialog(
+                      backgroundColor: AppColors.background,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${dino.name} 3D',
+                              style: Theme.of(dCtx).textTheme.titleLarge,
+                            ),
+                            const SizedBox(height: 12),
+                            Dino3DViewer(dinosaur: dino),
+                            const SizedBox(height: 8),
+                            ElevatedButton(
+                              onPressed: () => Navigator.of(dCtx).pop(),
+                              child: const Text('Done'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.threesixty_rounded),
+                label: const Text('View in 3D'),
               ),
             ),
             const SizedBox(height: 12),
