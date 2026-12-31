@@ -21,7 +21,8 @@ class DigSiteScreen extends StatefulWidget {
 }
 
 class _DigSiteScreenState extends State<DigSiteScreen> {
-  static const int _gridSize = 16; // 4 x 4 grid
+  late int _crossAxisCount;
+  late int _gridSize;
   late List<int> _layers; // 3 = rock, 2 = dirt, 1 = sand, 0 = cleared
   DigTool _selectedTool = DigTool.pickaxe;
   String _feedback =
@@ -38,10 +39,16 @@ class _DigSiteScreenState extends State<DigSiteScreen> {
   }
 
   void _resetSite() {
+    final difficulty = widget.dinosaur.digDifficulty;
+    _crossAxisCount = difficulty == 'Easy'
+        ? 3
+        : difficulty == 'Medium'
+            ? 4
+            : 5;
+    _gridSize = _crossAxisCount * _crossAxisCount;
+
     final rng = Random(widget.dinosaur.id.hashCode);
-    final maxLayer = widget.dinosaur.digDifficulty == 'Easy'
-        ? 2
-        : 3; // Rock on Medium/Hard
+    final maxLayer = difficulty == 'Easy' ? 2 : 3;
     _layers = List.generate(_gridSize, (i) {
       if (i % 5 == 0) return 1; // Some sandy spots for instant fun
       return 1 + rng.nextInt(maxLayer);
@@ -61,9 +68,13 @@ class _DigSiteScreenState extends State<DigSiteScreen> {
         _brushPoints.add(localPosition);
       });
     }
-    final col = (localPosition.dx / (boardSize / 4)).floor().clamp(0, 3);
-    final row = (localPosition.dy / (boardSize / 4)).floor().clamp(0, 3);
-    final index = row * 4 + col;
+    final col = (localPosition.dx / (boardSize / _crossAxisCount))
+        .floor()
+        .clamp(0, _crossAxisCount - 1);
+    final row = (localPosition.dy / (boardSize / _crossAxisCount))
+        .floor()
+        .clamp(0, _crossAxisCount - 1);
+    final index = row * _crossAxisCount + col;
     if (index != _lastDraggedIndex) {
       _lastDraggedIndex = index;
       _onTileTap(index);
@@ -389,8 +400,8 @@ class _DigSiteScreenState extends State<DigSiteScreen> {
                                         physics:
                                             const NeverScrollableScrollPhysics(),
                                         gridDelegate:
-                                            const SliverGridDelegateWithFixedCrossAxisCount(
-                                          crossAxisCount: 4,
+                                            SliverGridDelegateWithFixedCrossAxisCount(
+                                          crossAxisCount: _crossAxisCount,
                                         ),
                                         itemCount: _gridSize,
                                         itemBuilder: (context, index) {
