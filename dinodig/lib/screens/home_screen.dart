@@ -5,6 +5,7 @@ import '../state/game_state.dart';
 import '../state/sound_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dino_painter.dart';
+import '../widgets/responsive_layout.dart';
 import 'dig_site_screen.dart';
 import 'dino_selection_screen.dart';
 import 'fossil_collection_screen.dart';
@@ -368,8 +369,8 @@ class HomeScreen extends StatelessWidget {
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                 sliver: SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: ResponsiveLayout.gridColumns(context),
                     mainAxisSpacing: 14,
                     crossAxisSpacing: 14,
                     childAspectRatio: 0.88,

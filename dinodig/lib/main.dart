@@ -11,6 +11,7 @@ import 'state/auth_state.dart';
 import 'state/game_state.dart';
 import 'state/sound_state.dart';
 import 'theme/app_theme.dart';
+import 'widgets/responsive_layout.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -91,11 +92,13 @@ class _DinoDigAppState extends State<DinoDigApp> {
                   onAuthenticated: () => setState(() {}),
                 )
               : Scaffold(
-                  body: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 240),
-                    child: KeyedSubtree(
-                      key: ValueKey(_currentIndex),
-                      child: screens[_currentIndex],
+                  body: ResponsiveLayout(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 240),
+                      child: KeyedSubtree(
+                        key: ValueKey(_currentIndex),
+                        child: screens[_currentIndex],
+                      ),
                     ),
                   ),
                   bottomNavigationBar: NavigationBar(
