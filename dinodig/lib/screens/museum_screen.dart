@@ -162,26 +162,47 @@ class MuseumScreen extends StatelessWidget {
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Row(
+              child: Column(
                 children: [
-                  const Icon(Icons.schedule_rounded,
-                      color: AppColors.berryPurple),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Lived during: ${dino.era}',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13.5,
+                  Row(
+                    children: [
+                      const Icon(Icons.schedule_rounded,
+                          color: AppColors.berryPurple),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Period: ${dino.era}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13.5,
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      const Icon(Icons.forest_rounded,
+                          color: AppColors.dinoGreen),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Habitat: ${dino.habitat}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
             Text(
-              'Fun Facts',
+              'Interesting Facts',
               style: Theme.of(ctx).textTheme.titleLarge,
             ),
             const SizedBox(height: 8),

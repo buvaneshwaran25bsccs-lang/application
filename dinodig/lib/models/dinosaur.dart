@@ -69,6 +69,7 @@ class Dinosaur {
   final String pronunciation;
   final String meaning;
   final String era;
+  final String habitat;
   final String location;
   final String length;
   final String height;
@@ -86,6 +87,7 @@ class Dinosaur {
     required this.pronunciation,
     required this.meaning,
     required this.era,
+    required this.habitat,
     required this.location,
     required this.length,
     required this.height,
