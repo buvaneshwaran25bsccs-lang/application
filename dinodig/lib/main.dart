@@ -3,6 +3,7 @@ import 'screens/badges_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/museum_screen.dart';
 import 'screens/quiz_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'state/game_state.dart';
 import 'theme/app_theme.dart';
 
@@ -19,6 +20,7 @@ class DinoDigApp extends StatefulWidget {
 
 class _DinoDigAppState extends State<DinoDigApp> {
   final GameState _gameState = GameState();
+  bool _showWelcome = true;
   int _currentIndex = 0;
 
   @override
@@ -40,7 +42,11 @@ class _DinoDigAppState extends State<DinoDigApp> {
       title: 'DinoDig',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: Scaffold(
+      home: _showWelcome
+          ? WelcomeScreen(
+              onStart: () => setState(() => _showWelcome = false),
+            )
+          : Scaffold(
         body: IndexedStack(
           index: _currentIndex,
           children: screens,
