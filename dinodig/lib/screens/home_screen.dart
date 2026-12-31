@@ -12,12 +12,14 @@ import 'fossil_collection_screen.dart';
 class HomeScreen extends StatelessWidget {
   final GameState gameState;
   final SoundState? soundState;
+  final VoidCallback? onOpenProfile;
   final void Function(int tabIndex)? onNavigateTab;
 
   const HomeScreen({
     super.key,
     required this.gameState,
     this.soundState,
+    this.onOpenProfile,
     this.onNavigateTab,
   });
 
@@ -227,6 +229,18 @@ class HomeScreen extends StatelessWidget {
                           ),
                           Row(
                             children: [
+                              if (onOpenProfile != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: IconButton.filledTonal(
+                                    onPressed: onOpenProfile,
+                                    icon: const Icon(
+                                      Icons.person_rounded,
+                                      color: AppColors.berryPurple,
+                                    ),
+                                    tooltip: 'Explorer Profile',
+                                  ),
+                                ),
                               if (soundState != null)
                                 Padding(
                                   padding: const EdgeInsets.only(right: 8),

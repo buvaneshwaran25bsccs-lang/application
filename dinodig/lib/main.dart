@@ -3,6 +3,7 @@ import 'screens/badges_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/museum_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/quiz_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'state/auth_state.dart';
@@ -42,6 +43,18 @@ class _DinoDigAppState extends State<DinoDigApp> {
       HomeScreen(
         gameState: _gameState,
         soundState: _soundState,
+        onOpenProfile: () {
+          _soundState.playButtonClick();
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => ProfileScreen(
+                authState: _authState,
+                gameState: _gameState,
+                onLogout: () => setState(() => _authState.logout()),
+              ),
+            ),
+          );
+        },
         onNavigateTab: (index) {
           _soundState.playButtonClick();
           setState(() => _currentIndex = index);
