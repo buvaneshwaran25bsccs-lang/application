@@ -11,20 +11,24 @@ An interactive, colorful dinosaur fossil excavation and educational app built wi
 - **Explorer Badges (`BadgesScreen`)**: Earn ranks and badges for discoveries, layers dug, quiz scores, and stars.
 
 ## Getting Started
-This project contains the complete Flutter/Dart source code (`lib/`, `test/`, `pubspec.yaml`). To run it on an emulator, device, or browser:
 
 1. Ensure the [Flutter SDK](https://docs.flutter.dev/get-started/install) is installed and on your `PATH`.
-2. Inside the `dinodig` folder, generate platform runner files if needed and fetch packages:
+2. Inside the `dinodig` folder, fetch packages:
    ```bash
    cd dinodig
-   flutter create .
    flutter pub get
    ```
-3. Run the app:
+3. **Run in Google Chrome**:
    ```bash
-   flutter run
+   flutter run -d chrome
    ```
-4. Run the widget test:
+4. **Build a Release APK for Android**:
+   ```bash
+   flutter build apk --release
+   ```
+   The generated APK will be at:
+   `build/app/outputs/flutter-apk/app-release.apk`
+5. **Run Widget Tests**:
    ```bash
    flutter test
    ```
