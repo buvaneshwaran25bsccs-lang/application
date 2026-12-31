@@ -20,7 +20,7 @@ class BadgesScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
             children: [
               Text(
-                'Explorer Badges',
+                'Rewards & Trophies',
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
               const SizedBox(height: 4),
@@ -63,6 +63,48 @@ class BadgesScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 20),
+              Text(
+                'Trophy Case',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _TrophyCard(
+                      title: 'Excavation Trophy',
+                      subtitle: 'Find 1+ fossil',
+                      unlocked: gameState.discoveredCount >= 1,
+                      color: AppColors.sandyAmber,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _TrophyCard(
+                      title: 'Quiz Trophy',
+                      subtitle: 'Complete 1+ quiz',
+                      unlocked: gameState.quizzesCompleted >= 1,
+                      color: AppColors.dinoGreen,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _TrophyCard(
+                      title: 'Master Trophy',
+                      subtitle: 'Find all 6 dinos',
+                      unlocked:
+                          gameState.discoveredCount >= gameState.totalDinosaurs,
+                      color: AppColors.berryPurple,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Explorer Badges',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 10),
               ...badges.map(
                 (badge) => Padding(
                   padding: const EdgeInsets.only(bottom: 12),
@@ -148,6 +190,68 @@ class BadgesScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _TrophyCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final bool unlocked;
+  final Color color;
+
+  const _TrophyCard({
+    required this.title,
+    required this.subtitle,
+    required this.unlocked,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+      decoration: BoxDecoration(
+        color: unlocked
+            ? color.withValues(alpha: 0.14)
+            : AppColors.boneCream.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: unlocked ? color.withValues(alpha: 0.45) : Colors.transparent,
+          width: 2,
+        ),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            unlocked ? Icons.emoji_events_rounded : Icons.lock_rounded,
+            color: unlocked ? color : AppColors.mutedInk,
+            size: 32,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 12,
+              color: unlocked ? AppColors.ink : AppColors.mutedInk,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 10.5,
+              color: AppColors.mutedInk,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
