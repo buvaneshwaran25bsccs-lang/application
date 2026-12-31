@@ -5,6 +5,7 @@ import '../state/game_state.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dino_painter.dart';
 import 'dig_site_screen.dart';
+import 'dino_selection_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final GameState gameState;
@@ -173,10 +174,18 @@ class HomeScreen extends StatelessWidget {
                         children: [
                           _QuickActionTile(
                             title: 'Explore Dinosaurs',
-                            subtitle: 'Field guide & species',
+                            subtitle: 'Choose a dinosaur',
                             icon: Icons.travel_explore_rounded,
                             color: AppColors.skyTeal,
-                            onTap: () => onNavigateTab?.call(1),
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => DinoSelectionScreen(
+                                    gameState: gameState,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                           _QuickActionTile(
                             title: 'Start Digging',
