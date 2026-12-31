@@ -1,0 +1,11 @@
+{
+  "name": "DinoDig",
+  "short_name": "DinoDig",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FFF8EC",
+  "theme_color": "#2E9E6B",
+  "description": "Interactive dinosaur fossil excavation educational app for children.",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false
+}
