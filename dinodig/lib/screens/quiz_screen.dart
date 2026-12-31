@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../data/dinosaur_data.dart';
 import '../state/game_state.dart';
 import '../theme/app_theme.dart';
@@ -21,6 +22,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
   void _selectAnswer(int optionIndex) {
     if (_selectedOption != null) return;
+    HapticFeedback.lightImpact();
     final question = DinosaurData.quizQuestions[_index];
     setState(() {
       _selectedOption = optionIndex;
@@ -155,7 +157,19 @@ class _QuizScreenState extends State<QuizScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: (_index + 1) / DinosaurData.quizQuestions.length,
+                minHeight: 8,
+                backgroundColor: AppColors.boneCream,
+                valueColor: const AlwaysStoppedAnimation<Color>(
+                  AppColors.dinoGreen,
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
             Expanded(
               child: SingleChildScrollView(
                 child: Column(
@@ -194,7 +208,19 @@ class _QuizScreenState extends State<QuizScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: (_index + 1) / DinosaurData.quizQuestions.length,
+                minHeight: 8,
+                backgroundColor: AppColors.boneCream,
+                valueColor: const AlwaysStoppedAnimation<Color>(
+                  AppColors.dinoGreen,
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
                     ...List.generate(question.options.length, (i) {
                       Color bg = AppColors.surface;
                       Color border = AppColors.ink.withValues(alpha: 0.08);
@@ -230,6 +256,24 @@ class _QuizScreenState extends State<QuizScreen> {
                               ),
                               child: Row(
                                 children: [
+                                  Container(
+                                    width: 28,
+                                    height: 28,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: border.withValues(alpha: 0.14),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Text(
+                                      String.fromCharCode(65 + i),
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 13,
+                                        color: textColor,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
                                       question.options[i],
@@ -267,14 +311,31 @@ class _QuizScreenState extends State<QuizScreen> {
                               .withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(18),
                         ),
-                        child: Text(
-                          question.explanation,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.ink,
-                          ),
+                        child: Column(
+                          children: [
+                            Text(
+                              isCorrect
+                                  ? 'Awesome! That\'s right!'
+                                  : 'Nice try! Here\'s a fun fact:',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w900,
+                                fontSize: 14,
+                                color: isCorrect
+                                    ? AppColors.dinoGreen
+                                    : AppColors.deepAmber,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              question.explanation,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.ink,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
